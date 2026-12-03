@@ -1,0 +1,163 @@
+# Zonas y barrios donde busca Sabueso (coordenadas de OpenStreetMap).
+# Cada barrio es un centro con un radio de búsqueda en metros. Se busca por zona (sur, capital, oeste, norte,
+# todas), por partido ("Lanús") o por barrio ("Valentín Alsina"). En las zonas grandes, cada búsqueda recorre
+# solo algunos barrios y va rotando (primero los que todavía no se buscaron para ese rubro).
+radio_por_defecto: 2500
+
+zonas:
+  sur:
+    nombre: Zona Sur
+    puntos:
+      # Lanús
+      - {nombre: Valentín Alsina, partido: Lanús, lat: -34.672, lng: -58.413}
+      - {nombre: Lanús Oeste, partido: Lanús, lat: -34.7031, lng: -58.3953}
+      - {nombre: Lanús Este, partido: Lanús, lat: -34.7109, lng: -58.3742}
+      - {nombre: Remedios de Escalada, partido: Lanús, lat: -34.7276, lng: -58.3954}
+      - {nombre: Gerli, partido: Lanús, lat: -34.6916, lng: -58.3836}
+      - {nombre: Monte Chingolo, partido: Lanús, lat: -34.7305, lng: -58.3562}
+      # Avellaneda
+      - {nombre: Avellaneda, partido: Avellaneda, lat: -34.6648, lng: -58.3628}
+      - {nombre: Dock Sud, partido: Avellaneda, lat: -34.6522, lng: -58.3471}
+      - {nombre: Sarandí, partido: Avellaneda, lat: -34.6808, lng: -58.3463}
+      - {nombre: Villa Domínico, partido: Avellaneda, lat: -34.6939, lng: -58.3324}
+      - {nombre: Wilde, partido: Avellaneda, lat: -34.6984, lng: -58.3146}
+      - {nombre: Piñeyro, partido: Avellaneda, lat: -34.6697, lng: -58.3883}
+      # Lomas de Zamora
+      - {nombre: Lomas de Zamora, partido: Lomas de Zamora, lat: -34.7611, lng: -58.3973}
+      - {nombre: Banfield, partido: Lomas de Zamora, lat: -34.7437, lng: -58.3961}
+      - {nombre: Temperley, partido: Lomas de Zamora, lat: -34.7746, lng: -58.3976}
+      - {nombre: Turdera, partido: Lomas de Zamora, lat: -34.7909, lng: -58.4051}
+      - {nombre: Llavallol, partido: Lomas de Zamora, lat: -34.7966, lng: -58.4302}
+      # Quilmes
+      - {nombre: Quilmes, partido: Quilmes, lat: -34.7247, lng: -58.2608}
+      - {nombre: Bernal, partido: Quilmes, lat: -34.7175, lng: -58.3001}
+      - {nombre: Don Bosco, partido: Quilmes, lat: -34.7016, lng: -58.2964}
+      - {nombre: Ezpeleta, partido: Quilmes, lat: -34.7518, lng: -58.2342}
+      - {nombre: Quilmes Oeste, partido: Quilmes, lat: -34.7461, lng: -58.2878}
+      # Almirante Brown
+      - {nombre: Adrogué, partido: Almirante Brown, lat: -34.7974, lng: -58.3886}
+      - {nombre: Burzaco, partido: Almirante Brown, lat: -34.8259, lng: -58.3951}
+      - {nombre: Longchamps, partido: Almirante Brown, lat: -34.858, lng: -58.3881}
+      - {nombre: José Mármol, partido: Almirante Brown, lat: -34.7866, lng: -58.3696}
+      - {nombre: Rafael Calzada, partido: Almirante Brown, lat: -34.7916, lng: -58.3507}
+      # Esteban Echeverría
+      - {nombre: Monte Grande, partido: Esteban Echeverría, lat: -34.8193, lng: -58.4664}
+      - {nombre: Luis Guillón, partido: Esteban Echeverría, lat: -34.8033, lng: -58.4486}
+      - {nombre: El Jagüel, partido: Esteban Echeverría, lat: -34.8332, lng: -58.4961}
+      # Berazategui
+      - {nombre: Berazategui, partido: Berazategui, lat: -34.7641, lng: -58.2084}
+      - {nombre: Ranelagh, partido: Berazategui, lat: -34.7894, lng: -58.2032}
+
+  capital:
+    nombre: Capital Federal
+    radio: 1500   # los barrios porteños son más chicos
+    puntos:
+      - {nombre: Nueva Pompeya, lat: -34.6526, lng: -58.4147}
+      - {nombre: Barracas, lat: -34.6453, lng: -58.3876}
+      - {nombre: Parque Patricios, lat: -34.6385, lng: -58.4063}
+      - {nombre: Boedo, lat: -34.6255, lng: -58.4161}
+      - {nombre: Constitución, lat: -34.6283, lng: -58.3806}
+      - {nombre: San Cristóbal, lat: -34.6241, lng: -58.4024}
+      - {nombre: Parque Chacabuco, lat: -34.6339, lng: -58.443}
+      - {nombre: Villa Soldati, lat: -34.6623, lng: -58.4411}
+      - {nombre: La Boca, lat: -34.6335, lng: -58.359}
+      - {nombre: Agronomía, lat: -34.5953, lng: -58.486}
+      - {nombre: Almagro, lat: -34.61, lng: -58.4222}
+      - {nombre: Balvanera, lat: -34.6092, lng: -58.4031}
+      - {nombre: Belgrano, lat: -34.613, lng: -58.3776}
+      - {nombre: Caballito, lat: -34.6206, lng: -58.4414}
+      - {nombre: Chacarita, lat: -34.5872, lng: -58.4552}
+      - {nombre: Coghlan, lat: -34.5653, lng: -58.4751}
+      - {nombre: Colegiales, lat: -34.573, lng: -58.4482}
+      - {nombre: Flores, lat: -34.6291, lng: -58.4635}
+      - {nombre: Floresta, lat: -34.6324, lng: -58.4809}
+      - {nombre: La Paternal, lat: -34.597, lng: -58.4672}
+      - {nombre: Liniers, lat: -34.6389, lng: -58.5263}
+      - {nombre: Mataderos, lat: -34.6579, lng: -58.5018}
+      - {nombre: Monserrat, lat: -34.6116, lng: -58.3841}
+      - {nombre: Monte Castro, lat: -34.6188, lng: -58.5059}
+      - {nombre: Núñez, lat: -34.5485, lng: -58.4627}
+      - {nombre: Palermo, lat: -34.5803, lng: -58.4245}
+      - {nombre: Parque Avellaneda, lat: -34.6451, lng: -58.4797}
+      - {nombre: Parque Chas, lat: -34.5855, lng: -58.4793}
+      - {nombre: Puerto Madero, lat: -34.6104, lng: -58.3622}
+      - {nombre: Recoleta, lat: -34.5874, lng: -58.3916}
+      - {nombre: Retiro, lat: -34.5912, lng: -58.3747}
+      - {nombre: Saavedra, lat: -34.5525, lng: -58.4863}
+      - {nombre: San Nicolás, lat: -34.6045, lng: -58.3845}
+      - {nombre: San Telmo, lat: -34.6214, lng: -58.3738}
+      - {nombre: Versalles, lat: -34.6289, lng: -58.5233}
+      - {nombre: Villa Crespo, lat: -34.5933, lng: -58.448}
+      - {nombre: Villa Devoto, lat: -34.601, lng: -58.5155}
+      - {nombre: Villa General Mitre, lat: -34.6103, lng: -58.4693}
+      - {nombre: Villa Lugano, lat: -34.6766, lng: -58.4772}
+      - {nombre: Villa Luro, lat: -34.6363, lng: -58.5021}
+      - {nombre: Villa Ortúzar, lat: -34.5813, lng: -58.4682}
+      - {nombre: Villa Pueyrredón, lat: -34.5794, lng: -58.5041}
+      - {nombre: Villa Real, lat: -34.6189, lng: -58.5259}
+      - {nombre: Villa Riachuelo, lat: -34.6912, lng: -58.4714}
+      - {nombre: Villa Santa Rita, lat: -34.6161, lng: -58.4827}
+      - {nombre: Villa Urquiza, lat: -34.5732, lng: -58.4915}
+      - {nombre: Villa del Parque, lat: -34.6014, lng: -58.4941}
+      - {nombre: Vélez Sarsfield, lat: -34.6324, lng: -58.4809}
+
+  oeste:
+    nombre: Zona Oeste
+    puntos:
+      # La Matanza
+      - {nombre: San Justo, partido: La Matanza, lat: -34.6774, lng: -58.5608}
+      - {nombre: Ramos Mejía, partido: La Matanza, lat: -34.6482, lng: -58.5623}
+      - {nombre: Lomas del Mirador, partido: La Matanza, lat: -34.6631, lng: -58.5288}
+      - {nombre: Villa Luzuriaga, partido: La Matanza, lat: -34.6731, lng: -58.594}
+      - {nombre: Isidro Casanova, partido: La Matanza, lat: -34.7037, lng: -58.5862}
+      - {nombre: Tapiales, partido: La Matanza, lat: -34.699, lng: -58.5078}
+      - {nombre: La Tablada, partido: La Matanza, lat: -34.6867, lng: -58.5299}
+      - {nombre: Ciudad Evita, partido: La Matanza, lat: -34.7177, lng: -58.5296}
+      - {nombre: Villa Madero, partido: La Matanza, lat: -34.6884, lng: -58.4999}
+      - {nombre: Gregorio de Laferrere, partido: La Matanza, lat: -34.7505, lng: -58.5846}
+      # Morón
+      - {nombre: Morón, partido: Morón, lat: -34.6482, lng: -58.6198}
+      - {nombre: Haedo, partido: Morón, lat: -34.6431, lng: -58.5947}
+      - {nombre: Castelar, partido: Morón, lat: -34.6556, lng: -58.6425}
+      - {nombre: El Palomar, partido: Morón, lat: -34.6225, lng: -58.5956}
+      - {nombre: Villa Sarmiento, partido: Morón, lat: -34.6351, lng: -58.5736}
+      # Tres de Febrero
+      - {nombre: Caseros, partido: Tres de Febrero, lat: -34.6074, lng: -58.5661}
+      - {nombre: Ciudadela, partido: Tres de Febrero, lat: -34.6399, lng: -58.5411}
+      - {nombre: Santos Lugares, partido: Tres de Febrero, lat: -34.599, lng: -58.5475}
+      - {nombre: Sáenz Peña, partido: Tres de Febrero, lat: -34.6032, lng: -58.5279}
+      - {nombre: Villa Bosch, partido: Tres de Febrero, lat: -34.5817, lng: -58.5805}
+      # Hurlingham
+      - {nombre: Hurlingham, partido: Hurlingham, lat: -34.5828, lng: -58.6273}
+      - {nombre: William C. Morris, partido: Hurlingham, lat: -34.5868, lng: -58.6603}
+      - {nombre: Villa Tesei, partido: Hurlingham, lat: -34.6208, lng: -58.6384}
+      # Ituzaingó
+      - {nombre: Ituzaingó, partido: Ituzaingó, lat: -34.6595, lng: -58.6659}
+
+  norte:
+    nombre: Zona Norte
+    puntos:
+      # Vicente López
+      - {nombre: Vicente López, partido: Vicente López, lat: -34.5248, lng: -58.4728}
+      - {nombre: Olivos, partido: Vicente López, lat: -34.5111, lng: -58.4901}
+      - {nombre: Florida, partido: Vicente López, lat: -34.5322, lng: -58.4937}
+      - {nombre: Munro, partido: Vicente López, lat: -34.5296, lng: -58.522}
+      - {nombre: Villa Martelli, partido: Vicente López, lat: -34.5504, lng: -58.5106}
+      - {nombre: La Lucila, partido: Vicente López, lat: -34.4982, lng: -58.487}
+      # San Isidro
+      - {nombre: San Isidro, partido: San Isidro, lat: -34.4714, lng: -58.5137}
+      - {nombre: Martínez, partido: San Isidro, lat: -34.494, lng: -58.5104}
+      - {nombre: Acassuso, partido: San Isidro, lat: -34.4764, lng: -58.5044}
+      - {nombre: Beccar, partido: San Isidro, lat: -34.4635, lng: -58.5343}
+      - {nombre: Boulogne, partido: San Isidro, lat: -34.499, lng: -58.5751}
+      # San Fernando
+      - {nombre: San Fernando, partido: San Fernando, lat: -34.4472, lng: -58.5702}
+      - {nombre: Victoria, partido: San Fernando, lat: -34.4541, lng: -58.5407}
+      # Tigre
+      - {nombre: Tigre, partido: Tigre, lat: -34.4235, lng: -58.5818}
+      - {nombre: Don Torcuato, partido: Tigre, lat: -34.4887, lng: -58.6266}
+      - {nombre: General Pacheco, partido: Tigre, lat: -34.4537, lng: -58.6351}
+      - {nombre: Benavídez, partido: Tigre, lat: -34.4093, lng: -58.6846}
+      # San Martín
+      - {nombre: San Martín, partido: San Martín, lat: -34.5737, lng: -58.5316}
+      - {nombre: Villa Ballester, partido: San Martín, lat: -34.5509, lng: -58.556}

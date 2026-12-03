@@ -1,0 +1,23 @@
+*.egg-info/
+.env
+.pytest_cache/
+.venv/
+__pycache__/
+clientes/*/data/
+config/.panel_secreto
+data/*.csv
+data/*.db
+data/*.db*
+data/*.json
+data/*.log
+service_account.json
+
+# --- Añadido por la auditoría: no versionar otros proyectos, datos de clientes ni informes ---
+/ARTEX/
+/clientes/
+.claude/
+auditoria-*.md
+pentest-*.md
+
+# Capturas del panel con datos reales de prospectos (no publicar)
+docs/capturas/

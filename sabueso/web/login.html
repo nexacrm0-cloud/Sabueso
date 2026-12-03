@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingresar · Sabueso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@500;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --negro: #111111; --grafito: #1D2025; --grafito-2: #262a31; --linea: #30353d; --hueso: #F4F1EA;
+          --texto: #e9e6df; --suave: #9a9a96; --naranja: #F25C2A; --rojo: #ff7b7f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--negro); color: var(--texto); font-family: "Rajdhani", "Segoe UI", system-ui, sans-serif;
+         font-weight: 600; display: grid; place-items: center; padding: 20px;
+         background-image: radial-gradient(rgba(255,255,255,.045) 1px, transparent 1px); background-size: 22px 22px; }
+  .caja { width: min(400px, 100%); background: var(--grafito); border: 1px solid var(--linea); border-radius: 18px;
+          padding: 34px 30px 28px; animation: subir .45s cubic-bezier(.16,1,.3,1) both; }
+  @keyframes subir { from { opacity: 0; transform: translateY(12px); } }
+  .logo { width: 46px; height: 46px; background: var(--hueso); border-radius: 11px; display: grid; place-items: center; }
+  .logo svg { width: 18px; height: 32px; }
+  h1 { font-family: "Anton", Impact, sans-serif; font-weight: 400; font-size: 38px; letter-spacing: .03em; margin: 18px 0 2px; color: #fff; }
+  .sub { font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .14em; color: var(--suave); text-transform: uppercase; }
+  .sub::before { content: ""; display: inline-block; width: 7px; height: 7px; background: var(--naranja); margin-right: 8px; }
+  label { display: block; margin: 22px 0 6px; font-size: 15px; color: var(--suave); }
+  input { width: 100%; background: var(--negro); border: 1px solid var(--linea); border-radius: 10px; padding: 12px 14px;
+          color: var(--texto); font: inherit; font-size: 17px; outline: none; transition: border-color .15s; }
+  input:focus { border-color: var(--naranja); }
+  button { width: 100%; margin-top: 24px; background: var(--naranja); color: #fff; border: 0; border-radius: 10px;
+           padding: 13px; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; transition: filter .15s, transform .15s; }
+  button:hover { filter: brightness(1.08); } button:active { transform: scale(.98); }
+  button:disabled { opacity: .6; cursor: default; }
+  .error { min-height: 22px; margin-top: 14px; color: var(--rojo); font-size: 15px; }
+  .pie { margin-top: 18px; font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: .12em; color: var(--suave); text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<form class="caja" id="form" autocomplete="on">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 14 24"><path d="M7 0 10 5 11 24H3L4 5Z" fill="#111"/></svg></div>
+  <h1>SABUESO</h1>
+  <div class="sub">Tus prospectos · Obelisco Software</div>
+  <label for="usuario">Usuario</label>
+  <input id="usuario" name="username" autocomplete="username" required autofocus>
+  <label for="clave">Contraseña</label>
+  <input id="clave" name="password" type="password" autocomplete="current-password" required>
+  <button id="entrar" type="submit">Entrar</button>
+  <div class="error" id="error" role="alert"></div>
+  <div class="pie">OBELISCO SOFTWARE</div>
+</form>
+<script>
+const f = document.getElementById("form"), err = document.getElementById("error"), btn = document.getElementById("entrar");
+f.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  err.textContent = ""; btn.disabled = true; btn.textContent = "Entrando…";
+  try {
+    const r = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ usuario: f.usuario.value, clave: f.clave.value }) });
+    if (r.ok) { location.href = "/"; return; }
+    const d = await r.json().catch(() => ({}));
+    err.textContent = d.detail || "No se pudo entrar.";
+  } catch { err.textContent = "No hay conexión con el servidor."; }
+  btn.disabled = false; btn.textContent = "Entrar";
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+services:
+  # Corrida diaria de todos los clientes: la dispara cron en el servidor (ver deploy/README.md):
+  #   docker compose run --rm sabueso auto --todos
+  sabueso:
+    build: .
+    image: sabueso
+    env_file: .env
+    volumes:
+      - ./clientes:/app/clientes   # un cliente por carpeta: config + base de datos (la lee el agente de mensajes)
+      - ./config:/app/config       # zonas generales
+
+  # Panel web, siempre prendido: http://IP-DEL-SERVIDOR:8000
+  # Vos entrás con PANEL_USUARIO / PANEL_CLAVE; cada cliente con su usuario y clave.
+  panel:
+    image: sabueso
+    env_file: .env
+    command: ["panel", "--host", "0.0.0.0", "--puerto", "8000"]
+    ports:
+      - "127.0.0.1:8000:8000"   # solo Caddy (HTTPS) llega al panel; desde afuera, por https://
+    environment:
+      - PANEL_PROXY=1             # confiar en la IP que manda Caddy (límite de intentos de login)
+    volumes:
+      - ./clientes:/app/clientes
+      - ./config:/app/config
+    restart: unless-stopped

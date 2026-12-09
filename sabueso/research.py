@@ -183,7 +183,13 @@ MAX_REDIRS = 5
 def _fetch_seguro(url: str, timeout: int, retries: int):
     """Como Fetcher.get, pero valida la IP destino ANTES de conectar y sigue los redirects a mano,
     revalidando cada salto. Así una web (que la pone cualquiera en Google Maps) no puede llevar al
-    servidor a la red interna ni a la metadata de la nube, ni directo ni vía redirect."""
+    servidor a la red interna ni a la metadata de la nube, ni directo ni vía redirect.
+
+    Residual aceptado (DNS rebinding): validamos con getaddrinfo y curl vuelve a resolver al conectar;
+    un atacante con DNS autoritativo propio podría responder una IP pública a la validación y una
+    privada en la conexión, dentro de una ventana muy chica. Cerrarlo del todo exige fijar la IP en
+    la conexión, que Scrapling/curl_cffi no exponen sin reemplazar el motor de scraping (riesgo para
+    la función real). El ataque realista (poner una URL interna como web) ya queda bloqueado."""
     from scrapling.fetchers import Fetcher  # import diferido: carga pesada
 
     actual = url if url.startswith(("http://", "https://")) else "https://" + url

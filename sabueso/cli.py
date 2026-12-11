@@ -378,8 +378,9 @@ def cmd_leads(estado: Optional[str] = typer.Option(None, "--estado", "-e", help=
 def cmd_panel(host: str = typer.Option("127.0.0.1", "--host", help="0.0.0.0 para abrirlo desde otras compus"),
               puerto: int = typer.Option(8000, "--puerto", "-p")):
     """Panel web para ver y filtrar los clientes encontrados."""
-    from . import panel
-    if host not in ("127.0.0.1", "localhost") and not env("PANEL_CLAVE"):
+    from . import demo, panel
+    # el servidor de demos no tiene admin: ahí el panel solo deja entrar por /probar (ver demo.py)
+    if host not in ("127.0.0.1", "localhost") and not env("PANEL_CLAVE") and not demo.habilitada():
         console.print("[red]Para abrir el panel fuera de esta compu poné PANEL_USUARIO y PANEL_CLAVE en .env.[/]")
         raise typer.Exit(1)
     url = f"http://{'localhost' if host in ('127.0.0.1', '0.0.0.0') else host}:{puerto}"

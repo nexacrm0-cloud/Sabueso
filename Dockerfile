@@ -9,6 +9,8 @@ RUN pip install --no-cache-dir .
 
 # config/ y clientes/ se montan como volúmenes (ver docker-compose.yml) para poder editarlos sin reconstruir.
 COPY config ./config
+# Demo pública (SABUESO_DEMO=1): negocio de ejemplo y prospectos inventados.
+COPY demo ./demo
 VOLUME ["/app/clientes"]
 
 ENTRYPOINT ["sabueso"]

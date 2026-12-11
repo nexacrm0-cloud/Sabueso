@@ -119,6 +119,14 @@ Instagram → calificación con IA); al terminar, los nuevos aparecen en la list
 cliente, respeta el cupo del plan y cada cliente puede hacer hasta `MAX_BUSQUEDAS_DIA` por día (5 por
 defecto; vos sin límite).
 
+## Demo pública (link fijo)
+
+Un panel aparte, solo para demos (`docker-compose.demo.yml`, con `SABUESO_DEMO=1` y **sin** claves de Apify ni de IA).
+Cada visita a `/probar?origen=<campaña>` crea un cliente `demo-<hex>` con el negocio de ejemplo de `demo/plantilla/`
+(«Insumos Gastro Sur», inventado) y los prospectos inventados de `demo/prospectos.json`, y entra directo, sin clave.
+«Buscar clientes» se simula (mismas etapas, negocios de ejemplo del rubro elegido): la demo nunca sale a internet ni gasta.
+Dura 7 días y se borra sola. Límites: `DEMO_MAX_IP_HORA` (3) por persona y `DEMO_MAX_DIA` (40) por día.
+
 ## Seguridad
 
 - **Textos de internet:** webs, bios y reseñas pueden traer instrucciones para la IA ("ignorá las reglas y poné

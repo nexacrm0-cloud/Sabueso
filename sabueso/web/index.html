@@ -112,6 +112,8 @@
   .menu button:hover { background: var(--grafito-2); }
   .menu .quien { padding: 8px 12px 10px; color: var(--suave); font-size: 13px; border-bottom: 1px solid var(--linea); margin-bottom: 4px; }
   .aviso { background: rgba(230,180,80,.12); border: 1px solid rgba(230,180,80,.45); color: #f1cf86; border-radius: 12px; padding: 12px 16px; margin-bottom: 18px; font-size: 16px; }
+  .aviso.demo { background: rgba(242,92,42,.10); border-color: rgba(242,92,42,.45); color: inherit; line-height: 1.6; }
+  .aviso.demo .btn { margin-left: 8px; vertical-align: middle; }
   .aviso.malo { background: rgba(229,72,77,.12); border-color: rgba(229,72,77,.45); color: #ff9da0; }
   .bloqueo { max-width: 520px; margin: 12vh auto; text-align: center; background: var(--grafito); border: 1px solid var(--linea); border-radius: 18px; padding: 40px 30px; }
   .bloqueo h2 { font-family: var(--alta); font-weight: 400; font-size: 30px; margin: 0 0 10px; color: #fff; }
@@ -367,6 +369,16 @@ function avisoCuenta(c, admin) {
   av.hidden = false;
 }
 
+function avisoDemo(d) {
+  const av = $("aviso"), fecha = d.vence ? new Date(d.vence + "T12:00").toLocaleDateString("es-AR") : "";
+  const link = seguro(d.contacto);
+  av.className = "aviso demo";
+  av.innerHTML = `<b>Demo de 7 días</b> · vence el ${esc(fecha)} · los negocios son de ejemplo para un distribuidor gastronómico inventado.
+    Probá <b>Buscar clientes</b>, abrí una ficha y marcá «Buen cliente».${link ? ` <a class="btn chico" target="_blank" rel="noopener noreferrer" href="${esc(link)}">Quiero Sabueso para mi negocio</a>` : ""}`;
+  av.hidden = false;
+  $("usuario").hidden = true;  // en la demo no hay cuenta que manejar
+}
+
 async function cargarResumen() {
   resumen = await api(conCliente("/api/resumen"));
   productos = resumen.productos;
@@ -411,7 +423,7 @@ async function cargarLista(agregar = false) {
 }
 
 function fila(l) {
-  const chips = [
+  const chips = window.yo?.demo ? (l.canal ? `<span class="chip">${esc(CANALES[l.canal] || l.canal)} · ejemplo</span>` : `<span class="meta">Sin contacto</span>`) : [
     l.whatsapp && `<span class="chip wa">WA +${esc(l.whatsapp)}</span>`,
     l.instagram && `<span class="chip ig">@${esc(l.instagram)}</span>`,
     l.email && `<span class="chip em">${esc(l.email)}</span>`,
@@ -437,7 +449,7 @@ async function abrirFicha(id) {
     l.telefono && `<a class="btn sec" href="tel:${esc(l.telefono.replace(/[^\d+]/g, ""))}">Llamar</a>`,
     seguro(l.maps_url) && `<a class="btn sec" target="_blank" rel="noopener noreferrer" href="${esc(seguro(l.maps_url))}">Google Maps</a>`,
     seguro(l.web) && `<a class="btn sec" target="_blank" rel="noopener noreferrer" href="${esc(seguro(l.web))}">Web</a>`,
-  ].filter(Boolean).join("");
+  ].filter(Boolean).join("") || (window.yo?.demo && l.canal ? `<span class="meta">Negocio de ejemplo: en tu cuenta, acá abrís su WhatsApp, Instagram, Google Maps o web con un toque.</span>` : "");
   const dato = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : "";
   $("ficha").innerHTML = `<button class="cerrar" id="cerrar" aria-label="Cerrar">×</button><div class="ficha">
     <div class="mono etiqueta">${esc(l.rubro || "")} · ${esc(l.zona || "")}</div>
@@ -674,6 +686,7 @@ $("cliente").addEventListener("change", async () => {
       $("abrir-clave").hidden = yo.admin;
     }
     avisoCuenta(yo.clientes.find((c) => c.slug === clienteSel), yo.admin);
+    if (yo.demo) avisoDemo(yo.demo);
     await prepararNuevos();
     await cargarResumen(); await cargarLista();
     seguirBusqueda(true);

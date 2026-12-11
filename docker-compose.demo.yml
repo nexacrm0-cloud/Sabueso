@@ -1,0 +1,20 @@
+# Servidor de DEMOS públicas de Sabueso (link fijo /probar), para Coolify.
+# No lleva claves de Apify ni de IA: la demo nunca busca de verdad ni gasta (ver sabueso/demo.py).
+# En Coolify: build pack "Docker Compose", este archivo, dominio del servicio `demo` en el puerto 8000.
+services:
+  demo:
+    build: .
+    command: ["panel", "--host", "0.0.0.0", "--puerto", "8000"]
+    restart: unless-stopped
+    environment:
+      SABUESO_DEMO: "1"
+      PANEL_PROXY: "1"                      # detrás de Traefik / Cloudflare
+      PANEL_IP_HEADER: cf-connecting-ip     # IP real del visitante (límite de demos por persona)
+      PANEL_SECRETO: ${SERVICE_PASSWORD_64_PANEL}   # Coolify la genera y la guarda: las sesiones sobreviven a los redeploys
+      DEMO_MAX_DIA: ${DEMO_MAX_DIA:-40}
+      DEMO_MAX_IP_HORA: ${DEMO_MAX_IP_HORA:-3}
+      DEMO_CONTACTO: ${DEMO_CONTACTO:-https://ig.me/m/obelisco.software}
+    volumes:
+      - demo_clientes:/app/clientes         # las demos abiertas (se borran solas a los 7 días)
+volumes:
+  demo_clientes:

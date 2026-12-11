@@ -27,7 +27,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
 from pydantic import BaseModel
 
-from . import busquedas, cuentas, pipeline, seguridad
+from . import busquedas, cuentas, demo, pipeline, seguridad
 from .db import DB, ESTADOS, _decode, now
 from .settings import CONFIG_DIR, campanas, catalogo, cliente, clientes, config_cliente, db_path, env, zonas
 
@@ -64,6 +64,11 @@ def ip_cliente(request: Request) -> str:
     """IP real para limitar intentos de login. X-Forwarded-For solo vale detrás de un proxy propio
     (Caddy, con PANEL_PROXY=1): si no, cualquiera lo inventa y esquiva el límite. Caddy agrega la IP
     real al final de la lista, así que se toma la última."""
+    # Detrás de Cloudflare (túnel) la IP real viene en un header propio (ej. PANEL_IP_HEADER=cf-connecting-ip):
+    # el último X-Forwarded-For sería el del túnel, igual para todos.
+    propio = env("PANEL_IP_HEADER").lower()
+    if env("PANEL_PROXY", "0") == "1" and propio and request.headers.get(propio):
+        return request.headers[propio].strip()[:64]
     if env("PANEL_PROXY", "0") == "1" and request.headers.get("x-forwarded-for"):
         return request.headers["x-forwarded-for"].split(",")[-1].strip()
     return request.client.host if request.client else "?"
@@ -203,9 +208,13 @@ def crear_app(ruta_db: str | None = None) -> FastAPI:
         return resp
     for s_ in clientes():  # búsquedas que quedaron a medias si el panel se reinició
         busquedas.marcar_interrumpidas(DB(ruta_db or db_path(s_)))
+    probadas: dict[str, deque] = defaultdict(deque)  # demos abiertas por IP en la última hora
+    if demo.habilitada():
+        demo.limpiar_cada_hora()
 
     def modo_local() -> bool:
-        return not env("PANEL_CLAVE")  # `sabueso panel` no deja abrirlo afuera sin clave
+        # `sabueso panel` no deja abrirlo afuera sin clave. En el servidor de demos nunca hay admin sin clave.
+        return not env("PANEL_CLAVE") and not demo.habilitada()
 
     def sesion(request: Request) -> Acceso | None:
         # Sin PANEL_CLAVE se entra directo como admin, pero SOLO en un acceso realmente local:
@@ -248,6 +257,8 @@ def crear_app(ruta_db: str | None = None) -> FastAPI:
     def pagina_login(request: Request):
         if sesion(request):
             return RedirectResponse("/", status_code=303)
+        if demo.habilitada() and not env("PANEL_CLAVE"):  # servidor de demos: no hay a qué loguearse
+            return RedirectResponse("/probar", status_code=303)
         return FileResponse(WEB / "login.html", headers={"Cache-Control": "no-store"})
 
     @app.post("/api/login")
@@ -285,6 +296,8 @@ def crear_app(ruta_db: str | None = None) -> FastAPI:
         from .settings import ClienteError
         if a.admin:
             raise HTTPException(400, "La clave de administrador se cambia en el .env del servidor (PANEL_CLAVE)")
+        if demo.es_demo(a.cliente):
+            raise HTTPException(400, "En la demo no hay contraseña: entrás directo desde el link.")
         if not verificar_clave(datos.actual, (config_cliente(a.cliente).get("panel") or {}).get("clave_hash")):
             raise HTTPException(400, "La contraseña actual no es correcta")
         try:
@@ -297,10 +310,33 @@ def crear_app(ruta_db: str | None = None) -> FastAPI:
 
     # ------------------------------------------------------------------ páginas y datos
 
+    @app.get("/probar", include_in_schema=False)
+    def probar(request: Request, origen: str = ""):
+        """Link fijo de la demo pública: cada visita abre una demo nueva de 7 días y entra directo."""
+        if not demo.habilitada():
+            raise HTTPException(404, "No encontrado")
+        origen = origen.strip().lower()
+        if not (1 <= len(origen) <= 30 and all(ch.isalnum() or ch == "-" for ch in origen)):
+            origen = "web"
+        ahora, ip = time.time(), ip_cliente(request)
+        cola = probadas[ip]
+        while cola and cola[0] < ahora - 3600:
+            cola.popleft()
+        if len(cola) >= int(env("DEMO_MAX_IP_HORA", "3") or 3):
+            raise HTTPException(429, "Ya abriste varias demos hace un rato. Probá de nuevo más tarde.")
+        try:
+            slug = demo.crear(origen)
+        except demo.DemoError as e:
+            raise HTTPException(429, str(e))
+        cola.append(ahora)
+        resp = RedirectResponse("/", status_code=303)
+        poner_cookie(resp, request, Acceso(admin=False, cliente=slug, usuario=slug))
+        return resp
+
     @app.get("/", include_in_schema=False)
     def inicio(request: Request):
         if sesion(request) is None:
-            return RedirectResponse("/login", status_code=303)
+            return RedirectResponse("/probar" if demo.habilitada() else "/login", status_code=303)
         return FileResponse(WEB / "index.html", headers={"Cache-Control": "no-store"})
 
     @app.get("/api/yo")
@@ -311,8 +347,12 @@ def crear_app(ruta_db: str | None = None) -> FastAPI:
                     "estado_texto": e.texto(), "pagado_hasta": e.pagado_hasta.isoformat() if e.pagado_hasta else None,
                     "dias_restantes": e.dias_restantes, "por_vencer": e.por_vencer}
         lista = clientes() if a.admin else [a.cliente]
+        info_demo = None
+        if not a.admin and demo.es_demo(a.cliente):
+            info_demo = {"vence": (config_cliente(a.cliente).get("demo") or {}).get("vence"),
+                         "contacto": env("DEMO_CONTACTO", "https://ig.me/m/obelisco.software")}
         return {"admin": a.admin, "usuario": a.usuario, "local": modo_local(), "cliente": a.cliente or cliente(),
-                "clientes": [info(s) for s in lista]}
+                "clientes": [info(s) for s in lista], "demo": info_demo}
 
     @app.get("/api/visita")
     def visita(cliente_: str = Query("", alias="cliente"), a: Acceso = Depends(acceso)):
@@ -441,6 +481,16 @@ def crear_app(ruta_db: str | None = None) -> FastAPI:
     @app.post("/api/busqueda", status_code=202)
     def nueva_busqueda(datos: NuevaBusqueda, a: Acceso = Depends(acceso)):
         slug = slug_de(a, datos.cliente)
+        if demo.es_demo(slug):  # la demo nunca sale a internet ni gasta: búsqueda de ejemplo
+            if datos.cantidad not in busquedas.CANTIDADES:
+                raise HTTPException(409, "Cantidad inválida.")
+            try:
+                barrios = [p.nombre for p in busquedas.puntos_de(datos.zona, slug)][:busquedas.MAX_BARRIOS]
+                return {"id": demo.simular_busqueda(slug, datos.rubro, datos.zona, datos.cantidad, barrios)}
+            except (busquedas.BusquedaError, ValueError) as e:
+                raise HTTPException(409, str(e))
+        if demo.habilitada():  # en el servidor de demos no se hacen búsquedas reales
+            raise HTTPException(409, "Las búsquedas reales están apagadas en este servidor.")
         try:
             bid = busquedas.iniciar(slug, datos.rubro, datos.zona, datos.cantidad, admin=a.admin)
         except busquedas.BusquedaError as e:

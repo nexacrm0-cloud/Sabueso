@@ -1,0 +1,51 @@
+# Qué vende Insumos Gastro Sur (negocio de ejemplo). La IA califica cada negocio según esto. Revisalo y corregilo.
+vendedor:
+  empresa: Insumos Gastro Sur
+  presentacion: Distribuidora de zona sur del conurbano con entrega en 24 hs sin mínimo de compra. Proveemos descartables,
+    limpieza y café en grano con máquina en comodato a gastronómicos.
+  criterio_eleccion: Si el negocio hace mucho delivery o take away, arrancá ofreciendo descartables y la muestra
+    de café. Si es un local con salón y máquina propia, enfocate en el café en grano y la limpieza. Para panaderías
+    y heladerías, el combo descartables + limpieza suele ser el pie de entrada.
+productos:
+- id: descartables
+  nombre: Descartables para delivery y take away
+  que_es: Vasos, bandejas, envases y packaging variado para comida y bebida para llevar.
+  ideal_para:
+  - rotiserías
+  - restaurantes
+  - cafeterías
+  - heladerías
+  - panaderías
+  dolores_que_resuelve:
+  - Quedarse sin envases en pleno servicio
+  - Envases que se rompen o derraman en el delivery
+  - Tener que comprar cajas cerradas grandes y guardar stock innecesario
+  gancho: Primera entrega sin cargo y sin mínimo de compra para probar calidad y tamaños.
+- id: limpieza
+  nombre: Artículos de limpieza profesional
+  que_es: Detergentes, desengrasantes, papel, bolsas de residuos e insumos de higiene para cocina y salón.
+  ideal_para:
+  - restaurantes
+  - rotiserías
+  - cafeterías
+  - panaderías
+  - heladerías
+  dolores_que_resuelve:
+  - Comprar en mayorista y cargar el auto
+  - Productos débiles que no desengrasan la parrilla o la freidora
+  - Quedarse sin papel o bolsas en horario pico
+  gancho: Presupuesto sin cargo y primera entrega gratis junto con el pedido de descartables o café.
+- id: cafe-maquina
+  nombre: Café en grano con préstamo de máquina espresso
+  que_es: Café de especialidad en grano (1 kg) y máquina de espresso automática en comodato sin cargo mientras se
+    compre el café.
+  ideal_para:
+  - cafeterías
+  - restaurantes
+  - panaderías
+  - heladerías
+  dolores_que_resuelve:
+  - Café de mala calidad que ahuyenta clientes
+  - Máquinas propias rotas o caras de mantener
+  - Inversión inicial alta para equipar la barra
+  gancho: Muestra gratis de 1 kg de café para probar en la propia máquina del local o con una máquina demo una semana.

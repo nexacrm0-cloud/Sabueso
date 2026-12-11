@@ -1,0 +1,37 @@
+# Qué busca Sabueso cada día para este cliente (dia, rubro, zona, max por barrio).
+# Zonas: sur, capital, oeste, norte, todas o un barrio. Para zonas propias, copiá config/zonas.yaml acá.
+campanas:
+- dia: lunes
+  rubro: cafetería
+  zona: sur
+  max: 10
+- dia: martes
+  rubro: rotisería
+  zona: sur
+  max: 10
+- dia: miercoles
+  rubro: restaurante
+  zona: sur
+  max: 10
+- dia: jueves
+  rubro: panadería
+  zona: sur
+  max: 10
+- dia: viernes
+  rubro: heladería
+  zona: sur
+  max: 10
+- dia: sabado
+  rubro: casa de comidas
+  zona: sur
+  max: 10
+- dia: lunes
+  rubro: pizzería
+  zona: sur
+  max: 10
+- dia: martes
+  rubro: bar
+  zona: sur
+  max: 10
+limites:
+  max_leads_por_dia: 40
